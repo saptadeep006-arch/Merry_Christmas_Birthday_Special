@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>December 25 · Starlight Birthday World</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1e3a'/%3E%3Cpath d='M32 10l6.2 14.5L54 26.2l-11.8 10.6 3.3 15.6L32 44.3 18.5 52.4l3.3-15.6L10 26.2l15.8-1.7z' fill='%23f4c167'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="An interactive 3D snowy winter world built to celebrate a special birthday on December 25th — explore the clearing, blow out candles, cut the cake, listen on Spotify, and release wish lanterns."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="world-canvas" aria-label="Interactive 3D winter birthday world"></canvas>
+
+    <!-- Welcome Curtain Overlay -->
+    <div id="welcome-overlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div class="welcome-card">
+        <p class="welcome-date" id="welcome-date">December 25</p>
+        <h1 class="welcome-title" id="welcome-title">Happy Birthday,<br /><span id="welcome-name">My Special One</span></h1>
+        <p class="welcome-subtitle">
+          A snowy starlight clearing waiting for you — explore the Christmas tree, blow out your candles, cut a slice of cake, and play your favorite song.
+        </p>
+        <button id="enter-btn" class="primary-btn welcome-btn" type="button">
+          Enter the Clearing
+        </button>
+        <p class="welcome-hint">Drag to look · WASD / Arrows to walk · Scroll to zoom</p>
+      </div>
+    </div>
+
+    <!-- Subtle Persistent HUD -->
+    <header id="hud-top" class="hud-top hidden">
+      <div class="brand-badge">
+        <span class="brand-kicker" id="hud-date">December 25</span>
+        <span class="brand-name" id="hud-title">Happy Birthday, My Special One</span>
+      </div>
+
+      <div class="hud-actions" role="toolbar" aria-label="World controls">
+        <button id="btn-gifts-badge" class="icon-pill" type="button" title="Gifts opened under the tree">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+          </svg>
+          <span id="gift-progress">0/6</span>
+        </button>
+        <button id="btn-musicbox" class="icon-btn" type="button" title="Toggle music box melody" aria-label="Toggle music box melody">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+        </button>
+        <button id="btn-mood" class="icon-btn" type="button" title="Switch sky mood" aria-label="Switch sky mood">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button id="btn-fireworks" class="icon-btn" type="button" title="Launch fireworks" aria-label="Launch fireworks">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+          </svg>
+        </button>
+        <button id="btn-letter" class="icon-btn" type="button" title="Read birthday letter" aria-label="Read birthday letter">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+        </button>
+        <button id="btn-personalize" class="icon-btn" type="button" title="Personalize this world" aria-label="Personalize this world">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Zone Navigation Dock -->
+    <nav id="zone-dock" class="zone-dock hidden" aria-label="Explore locations">
+      <button class="dock-btn active" data-zone="overview" type="button">Clearing</button>
+      <button class="dock-btn" data-zone="tree" type="button">Tree &amp; Gifts</button>
+      <button class="dock-btn" data-zone="snowman" type="button">Snowman</button>
+      <button class="dock-btn" data-zone="cake" type="button">Cake</button>
+      <button class="dock-btn" data-zone="spotify" type="button">Spotify</button>
+      <button class="dock-btn" data-zone="pond" type="button">Wishes</button>
+    </nav>
+
+    <!-- Contextual Zone Panel -->
+    <aside id="zone-panel" class="zone-panel hidden" aria-live="polite">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker" id="panel-kicker">Starlight Clearing</span>
+          <h2 class="panel-title" id="panel-title">Make a Wish</h2>
+        </div>
+        <button id="panel-close" class="panel-close" type="button" aria-label="Close panel">&times;</button>
+      </div>
+      <div id="panel-body" class="panel-body"></div>
+    </aside>
+
+    <!-- Floating Celebration Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Birthday Letter / Gift Note Modal -->
+    <div id="note-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="note-title">
+      <div class="modal-card">
+        <button id="note-close" class="panel-close modal-close" type="button" aria-label="Close">&times;</button>
+        <p class="panel-kicker" id="note-tag">December 25</p>
+        <h2 class="modal-title" id="note-title">A Birthday Note</h2>
+        <p class="modal-copy" id="note-body"></p>
+        <button id="note-ok" class="secondary-btn" type="button">Keep in Heart</button>
+      </div>
+    </div>
+
+    <!-- Personalize Drawer Modal -->
+    <div id="personalize-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pers-title">
+      <div class="modal-card personalize-card">
+        <button id="pers-close" class="panel-close modal-close" type="button" aria-label="Close">&times;</button>
+        <p class="panel-kicker">Make It Theirs</p>
+        <h2 class="modal-title" id="pers-title">Personalize This World</h2>
+        <form id="personalize-form" class="pers-form">
+          <label class="field-label">
+            <span>Special One's Name</span>
+            <input id="input-name" type="text" maxlength="50" placeholder="e.g. Ananya" required />
+          </label>
+          <label class="field-label">
+            <span>Occasion / Date</span>
+            <input id="input-date" type="text" maxlength="36" placeholder="December 25" />
+          </label>
+          <label class="field-label">
+            <span>Spotify Track or Playlist Link</span>
+            <input id="input-spotify" type="url" placeholder="https://open.spotify.com/track/..." />
+          </label>
+          <label class="field-label">
+            <span>Your Birthday Letter</span>
+            <textarea id="input-letter" rows="4" maxlength="580" placeholder="Write something heartfelt..."></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="primary-btn">Save Changes</button>
+            <button type="button" id="btn-copy-link" class="secondary-btn">Copy Share Link</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
